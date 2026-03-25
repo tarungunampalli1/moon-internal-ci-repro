@@ -1,0 +1,50 @@
+fileGroups:
+  sources:
+    - 'src/**/*'
+
+tasks:
+  # --- Case 1: internal task WITH inputs ---
+  # BUG: moon ci runs this directly, ignoring `internal: true`.
+  _internal.eslint:
+    options:
+      internal: true
+    command: 'echo "BUG: _internal.eslint was executed directly by moon ci"'
+    inputs:
+      - '@group(sources)'
+
+  # Public task that extends the internal base.
+  # Only THIS should be run by moon ci.
+  lint.eslint:
+    description: 'Run eslint to check for linting errors'
+    extends: '_internal.eslint'
+    options:
+      internal: false
+    command: 'echo "lint.eslint ran (expected)"'
+
+  # --- Case 2: internal task WITHOUT inputs ---
+  # BUG: moon ci also runs this directly, even though it has no inputs
+  # and is internal. This task expects args from its caller — when run
+  # directly by moon ci, it gets no args and fails.
+  _internal.execute-deps:
+    description: 'Run tasks for transitive dependencies (should only be called with args)'
+    options:
+      internal: true
+      cache: false
+    command: 'echo "BUG: _internal.execute-deps was executed directly with args: $@"'
+
+  # Public task that depends on the internal task, passing required args.
+  build.assets:
+    description: 'Build assets (depends on _internal.execute-deps)'
+    deps:
+      - target: '_internal.execute-deps'
+        args:
+          - 'collect.ids'
+    command: 'echo "build.assets ran (expected)"'
+    inputs:
+      - '@group(sources)'
+
+  # A standalone public task.
+  public-task:
+    command: 'echo "public-task ran (expected)"'
+    inputs:
+      - '@group(sources)'

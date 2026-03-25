@@ -1,0 +1,1 @@
+[{"projects":{"app":{"source":"app"}},"configs":{".moon/toolchain.yml":"2208dd03aa92180b7973041960b26c0312d10b99",".moon/workspace.yml":"f728881984ed782e5b1bbd743798a7be12fdfa00","app/moon.yml":"8529491add59d4914f9a932c8e823152d62acf6d"},"env":{"MOON_OUTPUT_STYLE":"","MOON_RETRY_COUNT":""},"inDocker":false,"version":"2.1.1"}]
